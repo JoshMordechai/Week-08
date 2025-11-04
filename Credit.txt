@@ -1,0 +1,39 @@
+public class Credit extends Payment {
+    private int installmentAmount;
+    private int maxInstallmentAmount;
+
+    public Credit(Item item, int installmentAmount, int maxInstallmentAmount) {
+        super(item);
+        this.installmentAmount = installmentAmount;
+        this.maxInstallmentAmount = maxInstallmentAmount;
+    }
+
+    @Override
+    public int pay() {
+        if (isPaidOff) {
+            return 0;
+        }
+
+        int payAmount = item.getPrice() / maxInstallmentAmount;
+        installmentAmount++;
+
+        if (installmentAmount >= maxInstallmentAmount) {
+            isPaidOff = true;
+        }
+
+        return payAmount;
+    }
+
+    @Override
+    public int getRemainingAmount() {
+        if (isPaidOff) {
+            return 0;
+        }
+        int remaining = item.getPrice() - ((item.getPrice() / maxInstallmentAmount) * installmentAmount);
+        return remaining;
+    }
+
+    public String getClassName() {
+        return "CREDIT";
+    }
+}

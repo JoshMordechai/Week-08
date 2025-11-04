@@ -1,0 +1,90 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class Main {
+    static ArrayList<Item> listItems = new ArrayList<>();
+    static ArrayList<Payment> listPayments = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+
+    public static void seedData() {
+        listItems.add(new Item("Kulkas", "Elektronik", 4800000));
+        listItems.add(new Item("TV", "Elektronik", 1200000));
+        listItems.add(new Item("Laptop", "Komputer", 6200000));
+        listItems.add(new Item("PC", "Komputer", 10200000));
+    }
+
+    public static void printItem(Item item) {
+        System.out.println("Nama  : " + item.getName());
+        System.out.println("Tipe  : " + item.getType());
+        System.out.println("Harga : Rp" + item.getPrice());
+    }
+
+    public static void main(String[] args) {
+        seedData();
+        int opt;
+
+        do {
+            System.out.println("\n=== Program Toko Elektronik ===");
+            System.out.println("1. Pesan Barang");
+            System.out.println("2. Lihat Pembayaran");
+            System.out.println("0. Keluar");
+            System.out.print("Pilih: ");
+            opt = sc.nextInt();
+
+            if (opt == 1) {
+                System.out.println("\n--- Daftar Barang ---");
+                for (int i = 0; i < listItems.size(); i++) {
+                    System.out.println((i + 1) + ". " + listItems.get(i).getName() + 
+                        " - Rp" + listItems.get(i).getPrice());
+                }
+
+                System.out.print("Pilih barang (1-" + listItems.size() + "): ");
+                int choice = sc.nextInt();
+                if (choice < 1 || choice > listItems.size()) {
+                    System.out.println("Pilihan tidak valid!");
+                    continue;
+                }
+
+                Item selected = listItems.get(choice - 1);
+                printItem(selected);
+
+                System.out.print("Pilih metode pembayaran (1.Cash / 2.Credit): ");
+                int method = sc.nextInt();
+
+                if (method == 1) {
+                    Cash cash = new Cash(selected);
+                    cash.pay();
+                    listPayments.add(cash);
+                    System.out.println("Pembayaran cash berhasil!");
+                } else if (method == 2) {
+                    System.out.print("Masukkan jumlah cicilan: ");
+                    int cicil = sc.nextInt();
+                    Credit credit = new Credit(selected, 0, cicil);
+                    credit.pay();
+                    listPayments.add(credit);
+                    System.out.println("Pembayaran kredit berhasil (angsuran pertama dibayar)!");
+                } else {
+                    System.out.println("Pilihan tidak valid!");
+                }
+
+            } else if (opt == 2) {
+                System.out.println("\n--- Daftar Pembayaran ---");
+                if (listPayments.isEmpty()) {
+                    System.out.println("Belum ada transaksi.");
+                } else {
+                    for (Payment p : listPayments) {
+                        System.out.println("Barang  : " + p.getItemName());
+                        System.out.println("Metode  : " + p.getClass().getSimpleName());
+                        System.out.println("Status  : " + p.getStatus());
+                        System.out.println("Sisa Bayar : Rp" + p.getRemainingAmount());
+                        System.out.println("----------------------------------");
+                    }
+                }
+            } else if (opt == 0) {
+                System.out.println("Terima kasih telah menggunakan program!");
+            } else {
+                System.out.println("Input tidak valid!");
+            }
+        } while (opt != 0);
+    }
+}
